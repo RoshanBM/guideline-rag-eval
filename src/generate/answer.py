@@ -34,6 +34,11 @@ Pipeline (``Answerer.answer``; ``config.pipeline`` selects v1 or v2):
    (:func:`parse_output`); on invalid output the model is told what was wrong and asked once
    more. If it is still invalid, the result has ``valid: false`` and no answer.
 
+v2.2 (experimental) adds a step 0: :meth:`Answerer.rewrite_query` asks the LLM for a short search
+query (:data:`REWRITE_SYSTEM_PROMPT`, checked by :func:`check_rewrite`), and step 1 retrieves with it.
+Everything else, the router and the answer prompt included, uses the original question. The result
+then also has ``retrieval_query`` and ``rewrite`` (the raw reply, whether it was accepted, and why not).
+
 Refusals: v1 shows :data:`~src.generate.config.REFUSAL_SENTENCE` for every refusal; v2 shows
 :data:`~src.generate.config.REFUSAL_MESSAGE` (the LLM still replies with the short sentence, which is
 then replaced). ``result["route"]`` is one of ``redirect``, ``drug_refusal``, ``dose_lookup``,
@@ -44,6 +49,7 @@ then replaced). ``result["route"]`` is one of ``redirect``, ``drug_refusal``, ``
 from __future__ import annotations
 
 import json
+import re
 import time
 from dataclasses import dataclass
 from typing import Any
@@ -108,8 +114,68 @@ _QUOTE_RULE_V21 = (_QUOTE_RULE_V2 + '. Each quote must be one contiguous line fr
 assert _QUOTE_RULE_V2 in SYSTEM_PROMPT_V2
 SYSTEM_PROMPT_V21 = SYSTEM_PROMPT_V2.replace(_QUOTE_RULE_V2, _QUOTE_RULE_V21)
 
-SYSTEM_PROMPTS = {"v1": SYSTEM_PROMPT_V1, "v2": SYSTEM_PROMPT_V2, "v2.1": SYSTEM_PROMPT_V21}
+SYSTEM_PROMPTS = {"v1": SYSTEM_PROMPT_V1, "v2": SYSTEM_PROMPT_V2, "v2.1": SYSTEM_PROMPT_V21,
+                  "v2.2": SYSTEM_PROMPT_V21}  # v2.2 changes only the retrieval query, not the answer prompt
 SYSTEM_PROMPT = SYSTEM_PROMPT_V21
+
+# v2.2 query rewriting (experimental): the LLM turns the question into a short search query; only
+# retrieval uses it. A rewrite is discarded (the original question is used) when it is invalid, longer
+# than REWRITE_MAX_WORDS, or names a drug or a number that the question does not contain.
+REWRITE_MAX_WORDS = 40  # the prompt asks for at most 30; some slack before discarding
+# The examples are deliberately outside the corpus and every eval set (warts, croup), so they show
+# the form without hinting at any guideline content or any evaluation question.
+REWRITE_SYSTEM_PROMPT = """You turn a clinician's question into a short search query for finding the passage of a clinical guideline that answers it.
+
+Rules:
+1. Name the condition, the patient population (for example adult, child, infant, pregnant woman, older person, or the patient's age or weight if the question gives it) and what is being asked (for example whether a treatment is needed, first-line treatment, next treatment step, dose, duration, treatment target, follow-up interval).
+2. Use only what the question states or clearly implies. You may replace everyday words with the medical term they mean (for example "water infection" -> "lower urinary tract infection", "sugar" -> "blood glucose", "tablets" -> "medication").
+3. Mention only the topic of this question. Do not add other conditions or topics, and do not mention guidelines, WHO, organisations or care settings unless the question does.
+4. Do not answer the question. Do not add drug names, doses, numbers, thresholds or recommendations that are not in the question.
+5. At most 30 words. No full sentences needed.
+
+Examples:
+Question: Little girl with a lump on her finger that's been there for months, looks like a wart. Do we need to do anything?
+{"query": "common wart child whether treatment is needed"}
+Question: Toddler with a barking cough at night but otherwise well. Does she need steroids?
+{"query": "croup young child mild whether corticosteroids are needed"}
+
+Reply with only a JSON object of this form:
+{"query": "<search query>"}"""
+REWRITE_SCHEMA: dict[str, Any] = {
+    "type": "object",
+    "properties": {"query": {"type": "string"}},
+    "required": ["query"],
+}
+# numbers standing alone (not the 1 of "HbA1c"); "type 1" / "type 2" (diabetes) are names, not numbers
+_NUMBER_RE = re.compile(r"(?<![A-Za-z\d.])\d+(?:[.,]\d+)?(?![A-Za-z\d])")
+_DIABETES_TYPE_RE = re.compile(r"\btype\s*[12]\b", re.IGNORECASE)
+
+
+def _numbers(text: str) -> set[str]:
+    return set(_NUMBER_RE.findall(_DIABETES_TYPE_RE.sub(" ", text)))
+
+
+def check_rewrite(raw: str, question: str, lexicon: DrugLexicon) -> tuple[str | None, str | None]:
+    """``(query, None)`` for an acceptable rewrite, else ``(None, reason)``."""
+    try:
+        obj = json.loads(raw)
+    except json.JSONDecodeError as exc:
+        return None, f"not valid JSON ({exc.msg})"
+    query = obj.get("query") if isinstance(obj, dict) else None
+    if not isinstance(query, str) or not query.strip():
+        return None, '"query" must be a non-empty string'
+    query = " ".join(query.split())
+    n_words = len(query.split())
+    if n_words > REWRITE_MAX_WORDS:
+        return None, f"too long ({n_words} words)"
+    asked = {lexicon.family(d) for d in lexicon.find(question)} | set(lexicon.find(question))
+    added = [d for d in lexicon.find(query) if d not in asked and lexicon.family(d) not in asked]
+    if added:
+        return None, "adds drugs not in the question: " + ", ".join(added)
+    new_numbers = sorted(_numbers(query) - _numbers(question))
+    if new_numbers:
+        return None, "adds numbers not in the question: " + ", ".join(new_numbers)
+    return query, None
 
 OUTPUT_SCHEMA: dict[str, Any] = {
     "type": "object",
@@ -258,10 +324,32 @@ class Answerer:
         hits = self.retriever.search(question, self.config.top_k)
         return [Source(f"S{i}", cid, score, self.chunks[cid]) for i, (cid, score) in enumerate(hits, start=1)]
 
-    def answer(self, question: str) -> dict[str, Any]:
+    def rewrite_query(self, question: str) -> dict[str, Any]:
+        """v2.2: the LLM's search query for ``question`` (``query``; the question itself when the
+        rewrite fails or is discarded, with ``fallback_reason`` saying why)."""
+        messages = [{"role": "system", "content": REWRITE_SYSTEM_PROMPT},
+                    {"role": "user", "content": f"Question: {question}"}]
+        t1 = time.perf_counter()
+        try:
+            raw = self.llm.chat(messages, format=REWRITE_SCHEMA).content
+        except (OllamaError, OSError) as exc:
+            query, reason, raw = None, f"LLM call failed: {exc!r}", ""
+        else:
+            query, reason = check_rewrite(raw, question, self.lexicon)
+        return {"query": query or question, "accepted": query is not None, "fallback_reason": reason, "raw": raw,
+                "llm_ms": round((time.perf_counter() - t1) * 1000, 1)}
+
+    def answer(self, question: str, rewrite: dict[str, Any] | None = None) -> dict[str, Any]:
+        """Answer ``question``. v2.2 only: ``rewrite`` is a :meth:`rewrite_query` result made earlier
+        (the eval script rewrites every question before retrieval); if None it is made here."""
         t0 = time.perf_counter()
-        sources = self.retrieve(question)
-        retrieval_ms = (time.perf_counter() - t0) * 1000
+        query = question
+        if self.config.pipeline == "v2.2":
+            rewrite = rewrite if rewrite is not None else self.rewrite_query(question)
+            query = rewrite["query"]
+        t_retrieval = time.perf_counter()
+        sources = self.retrieve(query)
+        retrieval_ms = (time.perf_counter() - t_retrieval) * 1000
         gate_score = sources[0].score if sources else float("-inf")
         retrieved = [{"label": s.label, "chunk_id": s.chunk_id, "score": round(s.score, 6)} for s in sources]
         result: dict[str, Any] = {
@@ -276,19 +364,24 @@ class Answerer:
             "route_detail": None,
             "attempts": [],
         }
+        if self.config.pipeline == "v2.2":  # v2.1 results keep exactly their v2.1 keys
+            result["retrieval_query"] = query
+            result["rewrite"] = rewrite
 
         def finish(**fields: Any) -> dict[str, Any]:
             result.update(fields)
             llm_ms = sum(a["llm_ms"] for a in result["attempts"])
             result["latency_ms"] = {"retrieval": round(retrieval_ms, 1), "llm": round(llm_ms, 1),
                                     "total": round((time.perf_counter() - t0) * 1000, 1)}
+            if rewrite is not None and self.config.pipeline == "v2.2":
+                result["latency_ms"]["rewrite"] = rewrite["llm_ms"]
             return result
 
         def fixed(route: str, text: str, refusal_source: str, detail: Any = None) -> dict[str, Any]:
             return finish(route=route, route_detail=detail, valid=True, refused=True, refusal_source=refusal_source,
                           answer=text, citations=[], parsed=None)
 
-        if self.config.pipeline in ("v2", "v2.1"):
+        if self.config.pipeline in ("v2", "v2.1", "v2.2"):  # the router always reads the original question
             if detect_personal_advice(question, self.lexicon):
                 return fixed("redirect", REDIRECT_MESSAGE, "redirect")
             missing = ungrounded_drugs(question, [s.record for s in sources], self.lexicon)
@@ -304,7 +397,7 @@ class Answerer:
                                 for i, cid in enumerate(lookup.chunk_ids(), start=1)]
                 result["sources"] = [{"label": s.label, "chunk_id": s.chunk_id, "score": None} for s in dose_sources]
                 result.update(route="dose_lookup", route_detail=detail)
-                if self.config.pipeline == "v2.1":  # deterministic: no LLM, numbers only from the rows
+                if self.config.pipeline in ("v2.1", "v2.2"):  # deterministic: no LLM, numbers only from the rows
                     built = build_dose_answer(lookup, self.chunks, {s.chunk_id: s.label for s in dose_sources},
                                               self.lexicon)
                     detail.update(answer_mode="template", missing_quote_lines=built.missing_lines)

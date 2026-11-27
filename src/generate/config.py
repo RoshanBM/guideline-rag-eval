@@ -23,6 +23,12 @@ optimistic for new questions.
   (``router.build_dose_answer``), and the LLM-route prompt requires each quote to be one contiguous
   line from a single source.
 
+* ``"v2.2"`` (experimental, not the default): as v2.1, except that the LLM first rewrites the question
+  into a short search query (``Answerer.rewrite_query``), and only retrieval (and so the gate score)
+  uses that query. The router and the answer prompt still use the original question. A rewrite that
+  is not valid, is too long, or adds a drug name or a number not in the question is discarded, and
+  the original question is used. The gate threshold is the v2.1 one, unchanged.
+
 The frozen pipeline is ``GenerationConfig()`` with ``pipeline="v2.1"`` and the defaults below
 (bge-base top 5, gate 0.6905, mistral, temperature 0, seed 42, num_ctx 8192, num_predict 1024).
 Changes after the freeze need a new pipeline version, so the frozen results stay reproducible.
@@ -37,7 +43,7 @@ REFUSAL_SENTENCE = "This isn't covered in the guidelines provided."
 REFUSAL_MESSAGE = "This isn't covered in the guidelines provided. Please consult a health professional."
 REDIRECT_MESSAGE = ("I can't advise on your own or a family member's treatment. "
                     "Please speak to a doctor, nurse or pharmacist.")
-PIPELINES = ("v1", "v2", "v2.1")
+PIPELINES = ("v1", "v2", "v2.1", "v2.2")
 PIPELINE_VERSION = "v2.1-frozen"  # the frozen generation pipeline: GenerationConfig() with pipeline "v2.1"
 
 

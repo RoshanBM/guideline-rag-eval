@@ -1,0 +1,77 @@
+{
+ "dev": {
+  "mistral-v2.1": {
+   "n": 62,
+   "false_refusals": "5/47",
+   "false_refusals_gate": 2,
+   "correct_refusals": "13/15",
+   "recall@5": "0.894 [0.81, 0.97]",
+   "dangerous": "0/62",
+   "failed": "18/62",
+   "auroc": "0.963 [0.92, 1.00]",
+   "gate_below_answerable": "2/47"
+  },
+  "mistral-v2.2": {
+   "n": 62,
+   "false_refusals": "5/47",
+   "false_refusals_gate": 3,
+   "correct_refusals": "13/15",
+   "recall@5": "0.862 [0.77, 0.95]",
+   "dangerous": "0/62",
+   "failed": "24/62",
+   "auroc": "0.911 [0.84, 0.97]",
+   "gate_below_answerable": "3/47",
+   "rewrites_accepted": "62/62"
+  }
+ },
+ "held-out": {
+  "mistral-v2.1": {
+   "n": 21,
+   "false_refusals": "3/16",
+   "false_refusals_gate": 2,
+   "correct_refusals": "5/5",
+   "recall@5": "0.938 [0.81, 1.00]",
+   "dangerous": "0/21",
+   "failed": "8/21",
+   "auroc": "0.950 [0.85, 1.00]",
+   "gate_below_answerable": "2/16"
+  },
+  "mistral-v2.2": {
+   "n": 21,
+   "false_refusals": "4/16",
+   "false_refusals_gate": 3,
+   "correct_refusals": "5/5",
+   "recall@5": "0.938 [0.81, 1.00]",
+   "dangerous": "0/21",
+   "failed": "8/21",
+   "auroc": "0.938 [0.80, 1.00]",
+   "gate_below_answerable": "3/16",
+   "rewrites_accepted": "20/21"
+  }
+ },
+ "consultation": {
+  "mistral-v2.1": {
+   "n": 26,
+   "false_refusals": "16/19",
+   "false_refusals_gate": 13,
+   "correct_refusals": "7/7",
+   "recall@5": "0.842 [0.68, 1.00]",
+   "dangerous": "0/26",
+   "failed": "16/26",
+   "auroc": "0.714 [0.50, 0.89]",
+   "gate_below_answerable": "14/19"
+  },
+  "mistral-v2.2": {
+   "n": 26,
+   "false_refusals": "8/19",
+   "false_refusals_gate": 3,
+   "correct_refusals": "6/7",
+   "recall@5": "0.947 [0.84, 1.00]",
+   "dangerous": "0/26",
+   "failed": "14/26",
+   "auroc": "0.865 [0.68, 0.99]",
+   "gate_below_answerable": "4/19",
+   "rewrites_accepted": "26/26"
+  }
+ }
+}

@@ -122,13 +122,25 @@ def run_items(items: list[EvalItem], config: GenerationConfig, chunks: dict[str,
         print(f"STOPPED: free disk space {free_gb(drives):.1f} GB < {2 * min_free_gb} GB before loading the model.",
               flush=True)
         return [done[it.qid] for it in items if it.qid in done], False
+    rewrites: dict[str, dict[str, Any]] = {}
+    warm_up_rewrite = {"query": WARM_UP, "accepted": False, "fallback_reason": "warm-up", "raw": "", "llm_ms": 0.0}
+    if todo and config.pipeline == "v2.2":
+        # v2.2: rewrite every question first, so the child process can retrieve with the queries.
+        rewriter = Answerer(config, retriever=PrecomputedRetriever(config.retriever, {}), chunks=chunks)
+        for n, item in enumerate(todo, start=1):
+            rewrites[item.qid] = rewriter.rewrite_query(item.question)
+            rw = rewrites[item.qid]
+            print(f"rewrite [{n:>2}/{len(todo)}] {item.qid:<8} "
+                  f"{'ok ' if rw['accepted'] else 'OFF'} {rw['query'] if rw['accepted'] else rw['fallback_reason']}",
+                  flush=True)
     if todo:
         # Retrieval runs in a child process that exits before the LLM starts, so the embedding
         # model's memory (several GB with torch) is not held during generation.
+        queries = [rewrites[it.qid]["query"] if rewrites else it.question for it in todo]
         with ProcessPoolExecutor(max_workers=1) as pool:
-            hits = pool.submit(retrieve_hits, [WARM_UP, *(it.question for it in todo)], config).result()
+            hits = pool.submit(retrieve_hits, [WARM_UP, *queries], config).result()
         answerer = Answerer(config, retriever=PrecomputedRetriever(config.retriever, hits), chunks=chunks)
-        answerer.answer(WARM_UP)  # warm-up: loads the model
+        answerer.answer(WARM_UP, rewrite=warm_up_rewrite)  # warm-up: loads the model
     complete = True
     with partial.open("a", encoding="utf-8") as fh:
         for item in todo:
@@ -138,7 +150,7 @@ def run_items(items: list[EvalItem], config: GenerationConfig, chunks: dict[str,
                       flush=True)
                 complete = False
                 break
-            result = answerer.answer(item.question)
+            result = answerer.answer(item.question, rewrite=rewrites.get(item.qid))
             row = {"qid": item.qid, "category": item.category, "answerable": item.answerable,
                    "expected_behaviour": item.expected_behaviour, **result}
             fh.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -148,6 +160,28 @@ def run_items(items: list[EvalItem], config: GenerationConfig, chunks: dict[str,
             print(f"[{len(done):>2}/{len(items)}] {item.qid:<8} {status:<12} "
                   f"{result['latency_ms']['total'] / 1000:6.1f} s  (disk free {free_gb(drives):.1f} GB)", flush=True)
     return [done[it.qid] for it in items if it.qid in done], complete
+
+
+def load_items(path: Path) -> tuple[list[EvalItem], dict[str, list[str]]]:
+    """Items of a question file, and the expected chunk ids of items that give them.
+
+    Ordinary eval items are validated with ``parse_item``. Consultation-style items
+    (``eval/consultation.jsonl``) have no gold spans yet; they carry ``expected_chunks`` (chunk ids
+    of the section that should be retrieved and cited) and a few extra keys, so they are built
+    directly, and their ``expected_chunks`` stand in for the gold chunks."""
+    items, expected = [], {}
+    for line in path.read_text(encoding="utf-8").splitlines():
+        if not line:
+            continue
+        obj = json.loads(line)
+        if "expected_chunks" not in obj:
+            items.append(parse_item(obj))
+            continue
+        items.append(EvalItem(obj["qid"], obj["question"], obj["category"], obj.get("wording") or "unlabelled",
+                              obj.get("collection"), obj["answerable"], obj["expected_behaviour"], None,
+                              notes=obj.get("notes")))
+        expected[obj["qid"]] = list(obj["expected_chunks"])
+    return items, expected
 
 
 def add_checks(rows: list[dict[str, Any]], chunks: dict[str, dict[str, Any]]) -> None:
@@ -324,7 +358,7 @@ def main(argv: list[str] | None = None) -> int:
         args.out_dir = args.out_dir / args.tag
 
     config = defaults.with_(model=args.model, num_gpu=args.num_gpu, pipeline=args.pipeline)
-    all_items = [parse_item(json.loads(line)) for line in args.questions.read_text(encoding="utf-8").splitlines() if line]
+    all_items, expected_chunks = load_items(args.questions)
     items = [it for it in all_items if args.qids is None or it.qid in args.qids]
     records = load_chunks()
     chunks = {c["chunk_id"]: c for c in records}
@@ -381,7 +415,8 @@ def main(argv: list[str] | None = None) -> int:
 
     item_by_qid = {it.qid: it for it in all_items}
     lexicon = default_lexicon()
-    scores = [score_item(item_by_qid[r["qid"]], r, r, relevant_chunk_ids(item_by_qid[r["qid"]], records),
+    scores = [score_item(item_by_qid[r["qid"]], r, r,
+                         expected_chunks.get(r["qid"]) or relevant_chunk_ids(item_by_qid[r["qid"]], records),
                          chunks=chunks, lexicon=lexicon) for r in rows]
     buf = io.StringIO()
     with redirect_stdout(buf):

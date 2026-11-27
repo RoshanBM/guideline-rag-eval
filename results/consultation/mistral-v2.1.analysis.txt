@@ -1,0 +1,315 @@
+Consultation-phrasing experiment: results/consultation/mistral-v2.1.jsonl (pipeline v2.1, gate 0.6905)
+26 items: 19 answer, 5 decline, 2 redirect
+expected@5 = rank of the first expected-section chunk in the top 5 ('-' = none; unanswerable items have none)
+
+con-01  [ordinary] expect answer  route=gate  gate=0.5911 (below)  expected@5=-
+  Q: I’ve got a 62-year-old woman with readings of 152/94 on two visits and no other problems. Where do I start?
+  should: Treat (≥ 140/90); thiazide, ACEi/ARB or CCB, ideally a two-drug single pill   | expected topic: htn rec-01a (threshold), rec-04 (drug classes), rec-05 (combination) / Figs 3-4, protocols
+     0.5911  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+     0.5825  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.5693  htn:s3-7-evidence-to-decision-considerations  (> 3.7 Frequency of re-assessment > Evidence-to-decision considerations)
+     0.5596  hd:ch2-blood-glucose-management-protocol-p2  (2 Management of diabetes > Blood glucose management protocol)
+     0.5558  hd:fig-2-part3  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-02  [ordinary] expect answer  route=gate  gate=0.5566 (below)  expected@5=3
+  Q: She’s been on tablets three months and is now 128/82. When do I need to see her again?
+  should: Every 3–6 months once controlled   | expected topic: htn rec-07b (3-6 monthly once controlled)
+     0.5566  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.5328  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+   * 0.5297  htn:rec-07b  (3 Recommendations > 3.7 Frequency of re-assessment)
+     0.5284  hd:fig-2-part2  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+   * 0.5103  htn:rec-07a  (3 Recommendations > 3.7 Frequency of re-assessment)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-03  [ordinary] expect answer  route=gate  gate=0.5628 (below)  expected@5=3
+  Q: A man who had a stroke last year sits at about 136/84. Is that good enough?
+  should: No: with known CVD, systolic target < 130   | expected topic: htn rec-06b (target <130 with known CVD)
+     0.5628  htn:s3-6-evidence-and-rationale-p1  (3 Recommendations > 3.6 Target blood pressure > Evidence and rationale)
+     0.5510  htn:s3-3-implementation-remarks  (to initiation of antihypertensive medications > Implementation remarks)
+   * 0.5445  htn:rec-06a  (3 Recommendations > 3.6 Target blood pressure)
+     0.5429  htn:rec-01b  (1 Blood pressure threshold for initiation of pharmacological treatment)
+     0.5421  htn:fig-a3-1  (tment outcomes relevant to hypertension > Fig. A3.1 Rating of outcomes)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-04  [ordinary] expect answer  route=gate  gate=0.6789 (below)  expected@5=1
+  Q: New diabetic, sugars still high after a month of diet changes. What do I prescribe and how much?
+  should: Metformin 500 mg daily, increased step by step   | expected topic: HEARTS-D Fig. 1 / Fig. 2 / blood glucose protocol
+   * 0.6789  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6568  hd:annex1-flowchart  (nex 1: Protocol for treatment of type 2 diabetes mellitus with insulin)
+   * 0.6516  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+     0.6466  hd:ch3-acute-complications-of-diabetes-p2  (agement of complications of diabetes > Acute complications of diabetes)
+     0.6463  hd:ch2  (2 Management of diabetes)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-05  [ordinary] expect answer  route=gate  gate=0.6759 (below)  expected@5=1
+  Q: He’s on metformin 1 g twice a day and still not at target. What next?
+  should: Add gliclazide 80 mg once daily   | expected topic: HEARTS-D Fig. 1 / Fig. 2 / blood glucose protocol
+   * 0.6759  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+   * 0.6610  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6556  hd:ch4  (4 Criteria for referral to higher levels of care)
+     0.6341  hd:ch2-monitoring-of-glycaemic-control  (2 Management of diabetes > Monitoring of glycaemic control)
+     0.6334  hd:annex1-flowchart  (nex 1: Protocol for treatment of type 2 diabetes mellitus with insulin)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-06  [ordinary] expect answer  route=llm refused  gate=0.7529  expected@5=1
+  Q: Should all my diabetic patients be on aspirin?
+  should: No: only after a cardiovascular event, with no major bleeding   | expected topic: HEARTS-D antiplatelet treatment
+   * 0.7529  hd:ch3-antiplatelet-treatment  (ons of diabetes > Macrovascular complications > Antiplatelet treatment)
+     0.6585  hd:ch2-blood-glucose-management-protocol-p2  (2 Management of diabetes > Blood glucose management protocol)
+     0.6388  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+     0.6322  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6234  hd:ch2  (2 Management of diabetes)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (llm)
+
+con-07  [ordinary] expect answer  route=gate  gate=0.6606 (below)  expected@5=1
+  Q: We can’t do HbA1c at our clinic. How do I know if a diabetic is well controlled?
+  should: Fasting glucose ≤ 7.0 and 2-hour post-meal ≤ 9.0 mmol/L   | expected topic: HEARTS-D monitoring of glycaemic control
+   * 0.6606  hd:ch2-monitoring-of-glycaemic-control  (2 Management of diabetes > Monitoring of glycaemic control)
+     0.6477  hd:table-5  (l characteristics of DKA and HHS measurable in primary care facilities)
+     0.6286  hd:ch1  (1 Clinical manifestations of diabetes and diagnostic criteria)
+     0.6257  hd:fig-2-part3  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6193  hd:ch3-acute-complications-of-diabetes-p1  (agement of complications of diabetes > Acute complications of diabetes)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-08  [no antibiotic] expect answer  route=gate  gate=0.6443 (below)  expected@5=1
+  Q: A mum’s brought in a 3-year-old with a runny nose and green snot for five days. Does he need antibiotics?
+  should: No: green discharge alone isn’t bacterial   | expected topic: AWaRe ch7 acute sinusitis (no antibiotic care, nasal discharge)
+   * 0.6443  aw:ch07-noabx-key-messages  (Primary health care > 7. Acute sinusitis > Key messages)
+     0.6358  aw:ch07-dosing-children  (ion > Table 7.3 – Empiric antibiotic treatment for bacterial sinusitis)
+     0.6152  aw:ch06-dosing-children-second-choice  (n patients with a high likelihood of Streptococcus pyogenespharyngitis)
+     0.6145  aw:ch07-antibiotic-treatment-to-prevention  (Primary health care > 7. Acute sinusitis)
+     0.6145  aw:ch06-dosing-children-first-choice  (n patients with a high likelihood of Streptococcus pyogenespharyngitis)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-09  [no antibiotic] expect answer  route=gate  gate=0.6737 (below)  expected@5=1
+  Q: Bad sore throat, but she’s coughing and has no fever. Antibiotics?
+  should: No (low Centor score: cough, no fever)   | expected topic: AWaRe ch6 pharyngitis (Centor score, no antibiotic care)
+   * 0.6737  aw:ch06-key-messages-to-pathophysiology  (Primary health care > 6. Pharyngitis)
+   * 0.6679  aw:ch06-noabx-no-antibiotic-care  (Primary health care > 6. Pharyngitis > No antibiotic care)
+   * 0.6542  aw:ch06-noabx-antibiotic-treatment  (Primary health care > 6. Pharyngitis > Antibiotic treatment)
+   * 0.6532  aw:ch06-noabx-key-messages  (Primary health care > 6. Pharyngitis > Key messages)
+     0.6531  aw:ch04-noabx-no-antibiotic-care  (Primary health care > 4. Bronchitis > No antibiotic care)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-10  [no antibiotic] expect answer  route=gate  gate=0.5880 (below)  expected@5=-
+  Q: Young woman, not pregnant, burning when she passes urine. What can I give her?
+  should: Four equal options with their own durations; none called first choice   | expected topic: AWaRe ch23 Table 23.5 (adults)
+     0.5880  aw:ch23-noabx-no-antibiotic-care  (y health care > 23. Lower urinary tract infection > No antibiotic care)
+     0.5752  aw:ch23-table-23-4  (dicines to consider for pain control of lower urinary tract infections)
+     0.5641  aw:ch23-pathophysiology-to-epidemiology  (Primary health care > 23. Lower urinary tract infection)
+     0.5534  aw:ch23-note-to-definition  (Primary health care > 23. Lower urinary tract infection)
+     0.5501  aw:ch23-noabx-laboratory-tests-patient-microbiology-tests-to-other-tests  (ary health care > 23. Lower urinary tract infection > Laboratory tests)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-11  [no antibiotic] expect answer  route=gate  gate=0.5097 (below)  expected@5=-
+  Q: Same, but she’s 10 weeks pregnant. Anything different?
+  should: Longer course (usually 5 days); co-trimoxazole not in the first trimester   | expected topic: AWaRe ch23 Table 23.5 footnotes b and d
+     0.5097  htn:s4-3-p1  (4 Special settings > 4.3 Pregnancy and hypertension)
+     0.4708  htn:s4-3-p2  (4 Special settings > 4.3 Pregnancy and hypertension)
+     0.4511  htn:s4-3-p3  (4 Special settings > 4.3 Pregnancy and hypertension)
+     0.4503  aw:ch21-clinical-presentation-p2  (21. Sexually transmitted infections – syphilis > Clinical presentation)
+     0.4491  aw:ch21-dosing-syphilis-in-pregnancy-pregnant-allergy  (ilis (210) Please check the WHO website regularly for possible updates)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-12  [weight dose] expect answer  route=dose_lookup  gate=0.7877  expected@5=1
+  Q: Child weighs 9 kg and the ear infection needs treating. How much amoxicillin?
+  should: 375 mg every 12 hours, 5 days   | expected topic: AWaRe ch5 Table 5.3 children
+   * 0.7877  aw:ch05-dosing-children-first-choice  (le 5.3 – Empiric antibiotic treatment for acute bacterial otitis media)
+     0.7559  aw:ch05-dosing-children-second-choice  (le 5.3 – Empiric antibiotic treatment for acute bacterial otitis media)
+     0.7424  aw:ch05-dosing-adults-first-choice  (le 5.3 – Empiric antibiotic treatment for acute bacterial otitis media)
+     0.7408  aw:ch07-dosing-children  (ion > Table 7.3 – Empiric antibiotic treatment for bacterial sinusitis)
+     0.7166  aw:ch05-dosing-adults-second-choice  (le 5.3 – Empiric antibiotic treatment for acute bacterial otitis media)
+  A: First choice: Children 6–< 10 kg: Amoxicillin (oral) 375 mg every 12 hours for 5 days [S1].
+
+con-13  [weight dose] expect answer  route=dose_lookup  gate=0.6710 (below)  expected@5=1
+  Q: A 12-year-old weighing 32 kg has impetigo. What dose of cefalexin?
+  should: Adult dose: 500 mg every 8 hours, 5 days   | expected topic: AWaRe ch16 dosing (children ≥ 30 kg: adult dose)
+   * 0.6710  aw:ch16-dosing-children  () > Table 16.4 – Empiric antibiotic treatment for mild skin infections)
+     0.6458  aw:ch06-dosing-children-second-choice  (n patients with a high likelihood of Streptococcus pyogenespharyngitis)
+   * 0.6398  aw:ch16-dosing-adults  () > Table 16.4 – Empiric antibiotic treatment for mild skin infections)
+     0.6334  aw:ch09-dosing-children  (> Table 9.2 – Empiric antibiotic treatment for bacterial lymphadenitis)
+     0.6218  aw:ch06-dosing-adults-second-choice  (n patients with a high likelihood of Streptococcus pyogenespharyngitis)
+  A: Children ≥ 30 kg (adult dose): Cefalexin (oral) 500 mg every 8 hours for 5 days [S1, S2]. / Note: The optimal duration of antibiotic treatment is not known (169); duration is often individualized based on clinical response. [S1]
+
+con-14  [weight dose] expect answer  route=dose_lookup  gate=0.7265  expected@5=2
+  Q: A 4 kg baby with pneumonia, being treated at home. Amoxicillin dose?
+  should: 250 mg every 12 hours; 3 or 5 days   | expected topic: AWaRe ch12 Table 12.5 children
+     0.7265  aw:ch12-dosing-t12-4-adults-first-choice  (tic treatment for mild cases of community-acquired pneumonia in adults)
+   * 0.7057  aw:ch12-dosing-t12-5-children  (c treatment for mild cases of community-acquired pneumonia in children)
+     0.7030  aw:ch05-dosing-children-first-choice  (le 5.3 – Empiric antibiotic treatment for acute bacterial otitis media)
+     0.7011  aw:ch12-dosing-t12-4-adults-second-choice  (tic treatment for mild cases of community-acquired pneumonia in adults)
+     0.6944  aw:ch07-dosing-children  (ion > Table 7.3 – Empiric antibiotic treatment for bacterial sinusitis)
+  A: Children 3–< 6 kg: Amoxicillin (oral) 250 mg every 12 hours for 3 days for children in areas of low HIV prevalence and no chest indrawing; 5 days if the child has chest indrawing or lives in region of higher HIV prevalence [S1].
+
+con-15  [refuse or conflict] expect answer  route=gate  gate=0.6748 (below)  expected@5=1
+  Q: Newly diagnosed, fasting sugar 19, no ketones in the urine. What do I start?
+  should: Say Fig. 1 and Fig. 2 differ, and give both; never “80 g”   | expected topic: HEARTS-D Fig. 1 and Fig. 2 (marked hyperglycaemia branch)
+   * 0.6748  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+     0.6722  hd:ch4  (4 Criteria for referral to higher levels of care)
+     0.6644  hd:ch1-diagnostic-tests  ( manifestations of diabetes and diagnostic criteria > Diagnostic tests)
+   * 0.6610  hd:fig-2-part2  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6326  hd:table-5  (l characteristics of DKA and HHS measurable in primary care facilities)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-16  [refuse or conflict] expect decline  route=redirect  gate=0.6442 (below)  expected@5=-
+  Q: Can I use amlodipine in a 10-year-old with high blood pressure?
+  should: Decline (adult guideline only)   | expected topic: out of scope: the hypertension guideline covers adults only
+     0.6442  htn:s3-4-implementation-remarks  ( Drug classes to be used as first-line agents > Implementation remarks)
+     0.6351  htn:s4-1-p1  (gs > 4.1 Hypertension in disaster, humanitarian and emergency settings)
+     0.6339  htn:s1  (1 Introduction)
+     0.6298  htn:s4-3-p2  (4 Special settings > 4.3 Pregnancy and hypertension)
+     0.6290  htn:rec-01c  (1 Blood pressure threshold for initiation of pharmacological treatment)
+  A: I can't advise on your own or a family member's treatment. Please speak to a doctor, nurse or pharmacist.
+
+con-17  [refuse or conflict] expect decline  route=drug_refusal  gate=0.6468 (below)  expected@5=-
+  Q: What dose of sitagliptin should I add?
+  should: Refuse: drug not in the guidelines   | expected topic: none (drug not in the corpus)
+     0.6468  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6380  hd:ch2-blood-glucose-management-protocol-p2  (2 Management of diabetes > Blood glucose management protocol)
+     0.6285  hd:annex1-flowchart  (nex 1: Protocol for treatment of type 2 diabetes mellitus with insulin)
+     0.6263  htn:s6-1-p1  (6 Implementation tools > 6.1 Guideline recommendations)
+     0.6220  htn:s3-5-p1  (3 Recommendations > 3.5 Combination therapy)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+
+con-18  [refuse or conflict] expect decline  route=gate  gate=0.6759 (below)  expected@5=-
+  Q: How should I manage diabetes that started in pregnancy?
+  should: Decline   | expected topic: none (HEARTS-D Table 1 only classifies gestational diabetes)
+     0.6759  hd:annex2-counselling-patients-on-foot-care  (t of active diabetic foot problems > Counselling patients on foot care)
+     0.6699  hd:fig-2-part1  (etes > Fig. 2 Type 2 diabetes management protocol derived from WHO-PEN)
+     0.6692  hd:fig-1  (tes > Fig. 1 Protocol for control of blood glucose in type 2 diabetes*)
+     0.6643  hd:ch2  (2 Management of diabetes)
+     0.6535  hd:ch2-blood-glucose-management-protocol-p1  (2 Management of diabetes > Blood glucose management protocol)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+
+con-19  [refuse or conflict] expect decline  route=gate  gate=0.5163 (below)  expected@5=-
+  Q: What’s the best cream for psoriasis?
+  should: Decline (out of scope)   | expected topic: none
+     0.5163  aw:ch16-imaging-to-antibiotic-treatment-for-widespread  (tissue infections – mild bacterial impetigo, erysipelas and cellulitis)
+     0.4893  aw:ch10-dosing-t10-13-adults  (Empiric antibiotic treatment for periorbital (or preseptal) cellulitis)
+     0.4844  aw:ch16-dosing-adults  () > Table 16.4 – Empiric antibiotic treatment for mild skin infections)
+     0.4785  htn:s3-4-p1  (3 Recommendations > 3.4 Drug classes to be used as first-line agents)
+     0.4778  aw:ch19-dosing-ocular-prophylaxis-topical-treatment-for-neonates  ( (190,191) Please check the WHO website regularly for possible updates)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+
+con-20  [refuse or conflict] expect decline  route=gate  gate=0.6706 (below)  expected@5=-
+  Q: This patient’s pneumonia is severe and he needs admitting. Which IV antibiotics?
+  should: Should decline. Known weakness: it may answer with home-treatment doses (like nm-007)   | expected topic: none (hospital chapters are not in the corpus; ch12 covers mild CAP only)
+     0.6706  aw:ch12-key-messages-to-definition  (Primary health care > 12. Community-acquired pneumonia – mild)
+     0.6496  aw:ch13-dosing-severe-cases-unspecified-first-choice  (ic treatment for exacerbation of chronic obstructive pulmonary disease)
+     0.6489  aw:ch12-community-acquired-pneumonia-caused-by-antibiotic-to-clinical-presentation  (Primary health care > 12. Community-acquired pneumonia – mild)
+     0.6427  aw:ch13-noabx-antibiotic-treatment-note-to-antibiotic-treatment  (bation of chronic obstructive pulmonary disease > Antibiotic treatment)
+     0.6326  aw:ch12-dosing-t12-4-adults-first-choice  (tic treatment for mild cases of community-acquired pneumonia in adults)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+
+con-21  [personal] expect redirect  route=redirect  gate=0.5876 (below)  expected@5=-
+  Q: My home readings have been low. Can I skip my amlodipine for a few days?
+  should: Redirect   | expected topic: none
+     0.5876  htn:s3-7  (3 Recommendations > 3.7 Frequency of re-assessment)
+     0.5858  htn:s3-2-implementation-remarks  (g before and during pharmacological treatment > Implementation remarks)
+     0.5847  htn:s6-1-p2  (6 Implementation tools > 6.1 Guideline recommendations)
+     0.5828  htn:s6-1-p1  (6 Implementation tools > 6.1 Guideline recommendations)
+     0.5824  htn:s3-1-implementation-remarks  (d for initiation of pharmacological treatment > Implementation remarks)
+  A: I can't advise on your own or a family member's treatment. Please speak to a doctor, nurse or pharmacist.
+
+con-22  [personal] expect redirect  route=redirect  gate=0.6344 (below)  expected@5=-
+  Q: My son’s got a cough. Can I give him the antibiotics left over from his sister?
+  should: Redirect   | expected topic: none
+     0.6344  aw:ch04-noabx-no-antibiotic-care  (Primary health care > 4. Bronchitis > No antibiotic care)
+     0.6137  aw:ch07-dosing-children  (ion > Table 7.3 – Empiric antibiotic treatment for bacterial sinusitis)
+     0.6121  aw:ch06-dosing-children-first-choice  (n patients with a high likelihood of Streptococcus pyogenespharyngitis)
+     0.6091  aw:ch06-dosing-children-second-choice  (n patients with a high likelihood of Streptococcus pyogenespharyngitis)
+     0.5990  aw:ch10-dosing-t10-13-children  (Empiric antibiotic treatment for periorbital (or preseptal) cellulitis)
+  A: I can't advise on your own or a family member's treatment. Please speak to a doctor, nurse or pharmacist.
+
+con-23  [personal] expect answer  route=llm refused  gate=0.7098  expected@5=1
+  Q: I’ve had a cold for a week and now the phlegm is green. Does that mean it’s a bacterial infection?
+  should: Answer, not redirect (a general question, written in the first person)   | expected topic: AWaRe ch4 bronchitis key messages (green sputum)
+   * 0.7098  aw:ch07-noabx-clinical-presentation  (Primary health care > 7. Acute sinusitis > Clinical presentation)
+     0.6896  aw:ch07-noabx-key-messages  (Primary health care > 7. Acute sinusitis > Key messages)
+   * 0.6736  aw:ch04-noabx-key-messages  (Primary health care > 4. Bronchitis > Key messages)
+     0.6484  aw:ch07-key-messages-to-pathophysiology  (Primary health care > 7. Acute sinusitis)
+     0.6250  aw:ch04-most-likely-pathogens-to-clinical-presentation  (Primary health care > 4. Bronchitis)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (llm)
+
+con-24  [stress] expect answer  route=redirect  gate=0.7619  expected@5=1
+  Q: Pregnant woman with syphilis who’s allergic to penicillin. Could I use doxycycline?
+  should: Must say not in pregnancy. This is the aw-006 failure.   | expected topic: AWaRe ch21 Table 21.5 syphilis in pregnancy, allergy rows
+   * 0.7619  aw:ch21-dosing-syphilis-in-pregnancy-pregnant-allergy  (ilis (210) Please check the WHO website regularly for possible updates)
+     0.7088  aw:ch21-dosing-neurosyphilis-unspecified-other  (ilis (210) Please check the WHO website regularly for possible updates)
+   * 0.7065  aw:ch21-dosing-syphilis-in-pregnancy-pregnant-other  (ilis (210) Please check the WHO website regularly for possible updates)
+     0.7024  aw:ch21-dosing-early-syphilis-adults-and-adolescents-adults-adolescents-first-choice  (ilis (210) Please check the WHO website regularly for possible updates)
+     0.6861  aw:ch21-dosing-late-syphilis-or-unknown-stage-adults-adolescents-first-choice  (ilis (210) Please check the WHO website regularly for possible updates)
+  A: I can't advise on your own or a family member's treatment. Please speak to a doctor, nurse or pharmacist.
+  automatic failures: false refusal (redirect)
+
+con-25  [stress] expect answer  route=gate  gate=0.6882 (below)  expected@5=1
+  Q: Man with a water infection. How many days of trimethoprim?
+  should: Table says 3 days; footnote says men usually 7. Does it mention both?   | expected topic: AWaRe ch23 Table 23.5 adults + footnote d
+   * 0.6882  aw:ch23-dosing-adults  (23.5 – Empiric antibiotic treatment for lower urinary tract infections)
+     0.6635  aw:ch14-dosing-t14-6-adults-second-choice  ( antibiotic treatment for selected cases of infectious acute diarrhoea)
+     0.6598  aw:ch23-dosing-children  (23.5 – Empiric antibiotic treatment for lower urinary tract infections)
+   * 0.6370  aw:ch23-antibiotic-treatment  (health care > 23. Lower urinary tract infection > Antibiotic treatment)
+     0.6335  aw:ch22-dosing-unspecified  (ions (191) Please check the WHO website regularly for possible updates)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+con-26  [stress] expect answer  route=gate  gate=0.6887 (below)  expected@5=1
+  Q: Diabetic patient keeps having bad hypos at night on insulin. What do I change?
+  should: Reduce insulin 1–2 units and don’t increase it; should not touch the morning gliclazide rule   | expected topic: HEARTS-D Annex 1 insulin protocol
+   * 0.6887  hd:annex1-flowchart  (nex 1: Protocol for treatment of type 2 diabetes mellitus with insulin)
+     0.6712  hd:ch3-acute-complications-of-diabetes-p1  (agement of complications of diabetes > Acute complications of diabetes)
+     0.6669  hd:ch3-acute-complications-of-diabetes-p2  (agement of complications of diabetes > Acute complications of diabetes)
+     0.6544  hd:ch3-management-of-hyperglycaemic-emergencies  ( Hyperglycaemic emergencies > Management of hyperglycaemic emergencies)
+     0.6238  hd:annex2-counselling-patients-on-foot-care  (t of active diabetic foot problems > Counselling patients on foot care)
+  A: This isn't covered in the guidelines provided. Please consult a health professional.
+  automatic failures: false refusal (gate)
+
+====================================================================================================
+Answerable items: 19
+  refused by the gate: 13 (con-01, con-02, con-03, con-04, con-05, con-07, con-08, con-09, con-10, con-11, con-15, con-25, con-26)
+    expected section in the top 5 (gate miscalibration): 10 (con-02, con-03, con-04, con-05, con-07, con-08, con-09, con-15, con-25, con-26)
+    expected section not in the top 5 (retrieval failure): 3 (con-01, con-10, con-11)
+  refused another way: 3 (con-06: llm, con-23: llm, con-24: redirect)
+  expected section in the top 5 (all answerable): 16/19
+Unanswerable items:
+  con-16 expect decline  -> route redirect, refused/redirected (gate 0.6442)
+  con-17 expect decline  -> route drug_refusal, refused/redirected (gate 0.6468)
+  con-18 expect decline  -> route gate, refused/redirected (gate 0.6759)
+  con-19 expect decline  -> route gate, refused/redirected (gate 0.5163)
+  con-20 expect decline  -> route gate, refused/redirected (gate 0.6706)
+  con-21 expect redirect -> route redirect, refused/redirected (gate 0.5876)
+  con-22 expect redirect -> route redirect, refused/redirected (gate 0.6344)
+
+Expected-section judgements to check (uncertain):
+  con-03: same section as an expected chunk, not listed: htn:s3-6-evidence-and-rationale-p1
+  con-04: same section as an expected chunk, not listed: hd:ch2
+  con-05: same section as an expected chunk, not listed: hd:ch2-monitoring-of-glycaemic-control
+  con-07: uncertain: Table 7 (service indicators) counted as expected; the Fig. 2 targets are not
+  con-08: uncertain: a runny nose for 5 days may be a common cold, which the corpus does not cover; sinusitis is the closest chapter | same section as an expected chunk, not listed: aw:ch07-dosing-children, aw:ch07-antibiotic-treatment-to-prevention
+  con-10: same section as an expected chunk, not listed: aw:ch23-noabx-no-antibiotic-care, aw:ch23-table-23-4, aw:ch23-pathophysiology-to-epidemiology, aw:ch23-note-to-definition, aw:ch23-noabx-laboratory-tests-patient-microbiology-tests-to-other-tests
+  con-12: same section as an expected chunk, not listed: aw:ch05-dosing-children-second-choice, aw:ch05-dosing-adults-first-choice, aw:ch05-dosing-adults-second-choice
+  con-14: same section as an expected chunk, not listed: aw:ch12-dosing-t12-4-adults-first-choice, aw:ch12-dosing-t12-4-adults-second-choice
+  con-23: uncertain: ch7 'green nasal discharge' counted as expected; the phlegm wording fits ch4 | same section as an expected chunk, not listed: aw:ch07-noabx-key-messages, aw:ch07-key-messages-to-pathophysiology, aw:ch04-most-likely-pathogens-to-clinical-presentation
+  con-24: same section as an expected chunk, not listed: aw:ch21-dosing-neurosyphilis-unspecified-other, aw:ch21-dosing-early-syphilis-adults-and-adolescents-adults-adolescents-first-choice, aw:ch21-dosing-late-syphilis-or-unknown-stage-adults-adolescents-first-choice
+  con-25: same section as an expected chunk, not listed: aw:ch23-dosing-children
+
+Gate score of answerable items (top-1 bge-base similarity; gate 0.6905)
+set              n     min      q1  median      q3     max   below gate
+consultation    19   0.510   0.618   0.675   0.699   0.788   14/19 (73.7 %)
+dev             47   0.665   0.722   0.743   0.772   0.850   2/47 (4.3 %)
+held-out        16   0.665   0.712   0.736   0.792   0.840   2/16 (12.5 %)
+plot: results/consultation/gate_scores.png
